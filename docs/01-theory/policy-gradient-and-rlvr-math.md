@@ -1,6 +1,6 @@
 # 01 · 策略梯度与现代推理优化数学底座（REINFORCE → PPO / DPO → GRPO / Dr.GRPO / DAPO / GSPO / CISPO）
 
-> 本文系统推导从经典策略梯度到现代 RLVR（Reinforcement Learning with Verifiable Rewards）的核心公式，拆解 Hugging Face `TRL` 与 `verl` 的实现口径差异，并给出可直接运行的长度偏差与熵漂移对照实验（见 [`lab/grpo_losses.py`](../lab/grpo_losses.py) 与 [`lab/run_grpo_length_entropy_demo.py`](../lab/run_grpo_length_entropy_demo.py)）。
+> 本文系统推导从经典策略梯度到现代 RLVR（Reinforcement Learning with Verifiable Rewards）的核心公式，拆解 Hugging Face `TRL` 与 `verl` 的实现口径差异，并给出可直接运行的长度偏差与熵漂移对照实验（见 [`lab/grpo_losses.py`](../../lab/grpo_losses.py) 与 [`lab/run_grpo_length_entropy_demo.py`](../../lab/run_grpo_length_entropy_demo.py)）。
 
 ---
 
@@ -156,13 +156,13 @@ Tülu 3 系统确立了现代开源后训练三段式标准：**精选多域 SFT
 
 ## 7. 嫁接验证实验：纯 PyTorch Token-level GRPO / Dr.GRPO / DAPO 长度与熵漂移对照
 
-为了将数学推导落到可复现代码，本仓库在 [`lab/grpo_losses.py`](../lab/grpo_losses.py)（核心实现不足 200 行纯 PyTorch）中完整实现了：
+为了将数学推导落到可复现代码，本仓库在 [`lab/grpo_losses.py`](../../lab/grpo_losses.py)（核心实现不足 200 行纯 PyTorch）中完整实现了：
 - `schulman_kl(logp, ref_logp, kind="k3")`（支持 `k1 / k2 / k3` 与数值防溢出）；
 - `compute_advantages(rewards, group_size, scale_rewards="group"|"batch"|"none")`；
 - `grpo_loss(..., mode="grpo"|"dr_grpo"|"dapo"|"gspo"|"cispo", eps_low=0.2, eps_high=0.28)`。
 
 ### 本地可执行验证脚本与实测对照（`seed=2026`）
-运行 [`lab/run_grpo_length_entropy_demo.py`](../lab/run_grpo_length_entropy_demo.py) 构造自回归策略（Token 0 选择常见有效解 / 稀有替代有效解 / 错误分支，错误分支后续逐 token 自回归决定 `CONTINUE` 或 `STOP`），在 PyTorch `2.6.0` 下实测得到：
+运行 [`lab/run_grpo_length_entropy_demo.py`](../../lab/run_grpo_length_entropy_demo.py) 构造自回归策略（Token 0 选择常见有效解 / 稀有替代有效解 / 错误分支，错误分支后续逐 token 自回归决定 `CONTINUE` 或 `STOP`），在 PyTorch `2.6.0` 下实测得到：
 
 | Variant | Wrong E[Len] (Init → Final) | Strategy Entropy (Init → Final) | Valid Prob | Rare-Alt Valid Prob |
 |---|---:|---:|---:|---:|

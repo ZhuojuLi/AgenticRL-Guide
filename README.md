@@ -1,79 +1,114 @@
-# agentic-rl-playbook
+# AgenticRL-Guide
 
-> 面向 **视觉代码（3D / 2D / CAD）与结构化文档（PPTD）长程 Agent** 的后训练算法、分布式训推系统、多轮防 Reward Hacking 奖励设计与统计评测实战手册及轻量 PyTorch 代码靶场。
+<div align="center">
+  <img src="https://img.shields.io/badge/Agentic%20RL-学习指南与实验记录-2563eb?style=for-the-badge" alt="Agentic RL Study Guide">
+  <img src="https://img.shields.io/badge/PyTorch-Lab%20%26%2016%20Tests-059669?style=for-the-badge" alt="PyTorch Lab">
+  <img src="https://img.shields.io/badge/Status-持续更新中-d97706?style=for-the-badge" alt="Living Repo">
+  <img src="https://img.shields.io/badge/License-Apache--2.0-475569?style=for-the-badge" alt="Apache-2.0">
 
-> 伴生公开工程：[`3d-animation-research-notes`](https://github.com/ZhuojuLi/3d-animation-research-notes)（3D/2D/CAD 后训练研究与受控实验） · [`ppt-agent-harness`](https://github.com/ZhuojuLi/ppt-agent-harness)（PPTD 结构化文档 Agent、真实视觉越界门禁与双层 Harness） · 主页：[zhuojuli.github.io](https://zhuojuli.github.io/)
+  <h3>从策略梯度数学底座，到多轮可验证环境与分布式训推一体</h3>
+  <p>一份持续更新的 <strong>Agentic RL &amp; Post-Training</strong> 开源学习笔记、论文精读账本、开源框架源码拆解与轻量 PyTorch 靶场。</p>
+</div>
 
 ---
 
-## 为什么构建这个仓库
+## 关于这个仓库
 
-在把 3D/CAD 代码生成和 PPTD 受控局部编辑从“离线轨迹蒸馏 + 全参 SFT + 确定性回归评测”推进到**在线多轮 Agentic RLVR（`verl`）**的过程中，有四块核心底座必须既推导透数学机理、读透开源框架源码，又能在最小可复现靶场上逐项验证：
+在做 3D/CAD 视觉代码后训练与文档 Agent 的过程中，越往深水区走越发现：把 Agentic RL 真正弄懂，不能只靠零散刷论文或调高层配置——必须把**优化目标数学、分布式训推系统、多轮奖励防作弊、统计严谨评测**四条线串起来，一边读经典论文和框架源码，一边用最小可复现代码把每个反直觉现象亲手跑出来验证。
+
+所以建了这个长期维护的学习记录仓，记录每一步推导、读源码时的笔记、踩过的坑和待验证的实验清单：
+
+- **只写推导透、验证过的笔记**：不搬运泛泛科普，公式、超参尺度和结论边界都标清楚；
+- **代码尽量最小化可复现**：核心算法和统计检验写成零依赖 / 纯 PyTorch 轻量脚本，配套单元测试随时回归；
+- **长期按节奏迭代**：最新进展记在 [LEARNING_LOG.md](LEARNING_LOG.md)，接下来要读的论文和要跑的 GPU 实验列在 [BACKLOG.md](BACKLOG.md)。
+
+> 伴生实战仓库：[`3d-animation-research-notes`](https://github.com/ZhuojuLi/3d-animation-research-notes)（3D/2D/CAD 后训练研究与受控实验） · [`ppt-agent-harness`](https://github.com/ZhuojuLi/ppt-agent-harness)（PPTD 结构化文档 Agent 与真实渲染硬门禁） · 个人主页：[zhuojuli.github.io](https://zhuojuli.github.io/)
+
+---
+
+## 按模块直达
+
+| 模块 | 主题 | 当前已沉淀内容 | 入口 |
+|---|---|---|---|
+| **00 · 学习路径** | Roadmap | 四阶段学习地图、5 条主题自检标准与模块对照表 | [learning-path.md](docs/00-roadmap/learning-path.md) |
+| **01 · 数学底座** | Theory | REINFORCE、PPO/GAE、DPO、GRPO、Schulman `k1/k2/k3`、Dr.GRPO、DAPO、GSPO、CISPO 推导 | [policy-gradient-and-rlvr-math.md](docs/01-theory/policy-gradient-and-rlvr-math.md) |
+| **02 · 框架与系统** | Frameworks | FSDP2 / Megatron CP、`TRL GRPOTrainer` 源码笔记、`verl` 3D-HybridEngine vs `OpenRLHF` vs `slime` | [distributed-rl-systems.md](docs/02-frameworks/distributed-rl-systems.md) · [TRL 笔记](docs/02-frameworks/trl-grpo-trainer-notes.md) · [verl / slime](docs/02-frameworks/verl-and-slime-architecture.md) |
+| **03 · 奖励与沙盒** | Reward & Safety | ORM vs PRM、PBRS 策略不变性证明、容器隔离规范、**20 条跨论文实战避坑清单** | [credit-assignment-pbrs-sandbox.md](docs/03-reward-and-sandbox/credit-assignment-pbrs-sandbox.md) · [20 条避坑手册](docs/03-reward-and-sandbox/rl-pitfalls-field-guide.md) |
+| **04 · 评测与课程** | Eval & Curriculum | 无偏 `pass@k`、RLVR 锐化警钟、聚类成对 Bootstrap / Holm 校正、失败聚类与 SPICE 自博弈 | [eval-statistics-and-curriculum.md](docs/04-eval-and-curriculum/eval-statistics-and-curriculum.md) |
+| **05 · 论文账本** | Papers | ~35 篇经典与前沿 RL 索引 + **9 篇独立精读卡片**（持续追加） | [论文总账本](docs/05-papers/README.md) · [cards/](docs/05-papers/cards/) |
+| **06 · 实战手记** | Field Notes | 把 RL 方法接到 3D/CAD 视觉代码与 PPTD 局部编辑里的思考、SFT 前置教训与实验切口 | [visual-code-and-pptd-notes.md](docs/06-field-notes/visual-code-and-pptd-notes.md) |
+| **Lab · 代码靶场** | Code & Tests | 183 行纯 PyTorch GRPO 家族实现、自回归长度/熵实验、统计与 PBRS/HBA 审计库（16 项单测） | [lab/](lab/) · [tests/](tests/) |
+
+[查看完整文档目录 →](docs/README.md) · [查看学习日志 →](LEARNING_LOG.md) · [查看待读与待跑队列 →](BACKLOG.md)
+
+---
+
+## 知识结构一览
 
 ```mermaid
 flowchart LR
-  P1["01 · 策略梯度与 RLVR 数学底座<br/>REINFORCE / PPO / DPO / GRPO<br/>Dr.GRPO / DAPO / GSPO / CISPO<br/>Schulman k3 KL · TRL 源码"]
-  P2["02 · 分布式训推一体与长序列通信<br/>FSDP2 / Megatron TP·PP·CP<br/>verl 3D-HybridEngine Resharding<br/>OpenRLHF Ray · 异步陈旧度修正"]
-  P3["03 · 多轮信用分配与安全沙盒<br/>ORM vs PRM · PBRS 策略不变性<br/>PhyCAD HBA 分层保序<br/>容器隔离与防 Reward Hacking"]
-  P4["04 · 统计严谨性与合成课程自演化<br/>无偏 pass@k · RLVR 锐化警钟<br/>聚类成对 Bootstrap + Holm 校正<br/>失败聚类 + SPICE 文档锚定自博弈"]
-  P5["05 · 工程落地路线图<br/>3D/CAD verl Repair-RL<br/>× PPTD 混合过程奖励层"]
-
-  P1 --> P5
-  P2 --> P5
-  P3 --> P5
-  P4 --> P5
+  P0["00 · 学习路径"] --> P1["01 · 策略梯度与 RLVR 数学<br/>GRPO / Dr.GRPO / DAPO / GSPO / CISPO"]
+  P1 --> P3["03 · 多轮信用与安全沙盒<br/>PBRS / HBA / GiGPO / 20条避坑"]
+  P1 --> P2["02 · 分布式与框架源码<br/>FSDP2 / CP / TRL / verl / slime"]
+  P3 --> P4["04 · 统计评测与合成课程<br/>无偏 pass@k / Bootstrap / SPICE"]
+  P2 --> P6["06 · 工程实战手记<br/>3D/CAD × PPTD"]
+  P4 --> P6
+  P5["05 · 论文精读账本<br/>9 篇卡片 + 持续更新"] -.-> P1
+  P5 -.-> P2
+  P5 -.-> P3
+  P5 -.-> P4
 ```
 
 ---
 
-## 文档导航（四大技术支柱 + 工程路线）
+## 轻量代码靶场快速运行
 
-| 模块 | 核心推导与源码解剖 | 对应仓库验证实验 |
-|---|---|---|
-| **[01 · 策略梯度与现代推理优化数学底座](docs/01-policy-gradient-and-rlvr-math.md)** | REINFORCE 方差与基线无偏证明；PPO/GAE；DPO 隐式奖励与离线分布偏移；GRPO 长度/难度偏差；Schulman `k1/k2/k3` 无偏非负证明；Dr.GRPO、DAPO（Clip-Higher/动态采样）、GSPO/GSPO-token、CISPO；Hugging Face `TRL` `GRPOTrainer` 源码开关对照 | [`lab/grpo_losses.py`](lab/grpo_losses.py)（183 行纯 PyTorch）+ [`lab/run_grpo_length_entropy_demo.py`](lab/run_grpo_length_entropy_demo.py) 复现长度膨胀与 Clip-Higher 熵保持 |
-| **[02 · 分布式训推一体与长序列通信架构](docs/02-distributed-rl-systems-and-long-context.md)** | ZeRO-3 / FSDP2 `DTensor`；Megatron 4D 并行与 Ring Attention vs DeepSpeed-Ulysses（含 Hybrid GDN `cu_seqlens` packing 避坑）；`verl`（HybridFlow）单+多控制器与 `FSDPVLLMShardingManager` 3D 权重重分片；`OpenRLHF` Ray NCCL 广播；异步 Off-Policy 陈旧度（AReaL / TIS / IcePop / TITO） | `8×H100` `verl` FSDP → vLLM NCCL 权重同步剖析与 Nsight / Perfetto 时间线火焰图协议 |
-| **[03 · 多轮信用分配、奖励塑形与安全沙盒](docs/03-multi-turn-credit-reward-shaping-and-sandbox.md)** | ORM vs PRM 偏差—方差权衡；**Ng et al. (1999) 潜在函数奖励塑形（PBRS）望远镜求和不变性证明**；Step-GRPO / GiGPO / PhyCAD HBA 分层保序优势；`--network=none` / cgroups v2 / 外置只读判分器容器安全基线；Anthropic 生产 RL 黑客与接种提示 | [`lab/reward_shaping_audit.py`](lab/reward_shaping_audit.py) 验证 PBRS 封死循环刷分 + HBA 跨层保序 + `ppt-agent-harness` 5 类对抗作弊零漏检拦截 |
-| **[04 · 长程评测统计严谨性与合成课程自演化](docs/04-eval-statistics-and-auto-curriculum.md)** | Codex 无偏 `pass@k` 推导与防溢出算法；`pass@1` 锐化 vs 大 $k$ `pass@k` 探索收窄（Yue et al. 2025）；仓库家族聚类成对 Bootstrap CI、精确符号翻转置换检验与 Holm-Bonferroni FWER 校正；失败聚类与 **SPICE** 文档锚定自博弈课程 | [`lab/eval_stats.py`](lab/eval_stats.py) 统计工具库 + 留出仓库修复 `pass@1 / pass@8 / pass@32` 解空间多样性诊断协议 |
-| **[05 · 工程落地路线图（3D/CAD × PPTD）](docs/05-applied-roadmap-visual-code-and-pptd.md)** | 两大伴生仓库的实证基线盘点、统一四层 Agentic RL 技术底座、Phase 0–3 分阶段 Go/No-Go 探针门禁 | 衔接 CadQuery `verl` 短程 Repair-RL 与 PPTD 混合过程奖励层 |
-
----
-
-## 轻量可复现代码靶场（`lab/` + `tests/`）
-
-| 文件 | 行数 / 依赖 | 验证的核心性质 |
-|---|---|---|
-| [`lab/grpo_losses.py`](lab/grpo_losses.py) | 183 行 · 纯 PyTorch | `schulman_kl(k1/k2/k3)`、`compute_advantages(group/batch/none)`、`grpo / dr_grpo / dapo / gspo / gspo_token / cispo` 统一损失 |
-| [`lab/run_grpo_length_entropy_demo.py`](lab/run_grpo_length_entropy_demo.py) | 纯 PyTorch | 自回归策略对照实测：复现 Vanilla GRPO 长度膨胀 vs Dr.GRPO/DAPO 抑制及 Clip-Higher 探索保留 |
-| [`lab/eval_stats.py`](lab/eval_stats.py) | 零外部依赖（Python 标准库） | 无偏 `pass@k`、聚类成对 Bootstrap CI、精确/MC 成对符号翻转检验、Holm-Bonferroni 校正、锐化 vs 扩容诊断 |
-| [`lab/reward_shaping_audit.py`](lab/reward_shaping_audit.py) | 零外部依赖（Python 标准库） | PBRS 望远镜求和抗环路刷分、PhyCAD HBA 严格跨层保序、PPTD 5 类对抗 Reward Hacking 零漏检审计 |
-
-### 快速运行与实测结果
+仓库内的小实验均可在单机快速复现，不依赖外部闭源 API：
 
 ```bash
-# 1) 运行统计与奖励审计单元测试（9 passed，仅需 Python 标准库 + pytest）
+# 1) 统计检验与 PBRS / HBA / 对抗审计单元测试（9 passed，零外部依赖）
 PYTHONPATH=. pytest -v tests/test_eval_stats.py tests/test_reward_shaping_audit.py
 
-# 2) 运行纯 PyTorch GRPO/Dr.GRPO/DAPO/GSPO 数学不变量单元测试（7 passed，需 PyTorch）
+# 2) 纯 PyTorch GRPO / Dr.GRPO / DAPO / GSPO-token 梯度与无偏性单测（7 passed，需 PyTorch）
 PYTHONPATH=. python3 tests/test_grpo_losses.py
 
-# 3) 运行自回归长度偏差与 Clip-Higher 熵保持对照实验（seed=2026，需 PyTorch）
+# 3) 自回归策略对照：复现 Vanilla GRPO 长度膨胀 vs Dr.GRPO / DAPO 纠偏与熵保持
 PYTHONPATH=. python3 lab/run_grpo_length_entropy_demo.py
 ```
 
-`lab/run_grpo_length_entropy_demo.py`（`seed=2026`，PyTorch `2.6.0`）实测对照输出：
+`lab/run_grpo_length_entropy_demo.py`（PyTorch `2.6.0`，`seed=2026`）本地实测输出：
 
 | Variant | Wrong E[Len] (Init → Final) | Strategy Entropy (Init → Final) | Valid Prob | Rare-Alt Valid Prob |
 |---|---:|---:|---:|---:|
-| `grpo`（样本级 $1/\|y_i\|$ + 组内 `std` + 对称 `0.20`） | `6.00` → **`38.66`** *(错误回复长度膨胀 6.4×)* | `0.835` → `0.235` | `0.9962` | `0.0541` |
+| `grpo`（样本级 $1/\|y_i\|$ + 组内 `std` + 对称 `0.20`） | `6.00` → **`38.66`** *(膨胀 6.4×)* | `0.835` → `0.235` | `0.9962` | `0.0541` |
 | `dr_grpo`（常数 $L_{\max}$ + 去 `std` + 对称 `0.20`） | `6.00` → **`16.19`** *(膨胀砍半以上)* | `0.835` → `0.246` | `0.9982` | `0.0621` |
 | `dapo`（全局 token 均值 + 动态过滤 + `Clip-Higher 0.28`） | `6.00` → **`16.42`** | `0.835` → **`0.264`** *(最高熵保留)* | **`0.9996`** | **`0.0730`** *(较 GRPO `+34.9%`)* |
 
 ---
 
-## 诚实边界说明
+## 仓库目录与持续维护方式
 
-- **本仓库已运行验证的内容**：全部 4 个核心数学与系统模块的推导笔记、16 项离线单元测试（含 PyTorch 梯度/无偏性/HBA 保序/PBRS 不变性/无偏 `pass@k` 与 Holm 校正），以及自回归合成环境下的 GRPO vs Dr.GRPO vs DAPO 长度与熵漂移对照实验。
-- **尚未在本仓库运行的大规模 GPU 实验**：`8×H100` 上真实 `verl` 多轮 CadQuery RLVR 训练与 Nsight 火焰图采集、`ppt-agent-harness` 真模型在线 PRM 更新、以及 `192 H100-hour` 留出仓库修复 `pass@1/8/32` 曲线均已按 Go/No-Go 门禁规格化为可执行实验协议，待对应算力窗口启动后以实测数据回填，绝不预支未跑通的结论。
+```text
+AgenticRL-Guide/
+├── README.md                 # 总入口与模块导航
+├── LEARNING_LOG.md           # 按日期持续追加的学习与实验日志
+├── BACKLOG.md                # 待读论文、待啃源码、待跑 GPU 实验清单
+├── docs/
+│   ├── 00-roadmap/           # 学习路径与自检标准
+│   ├── 01-theory/            # 策略梯度与 RLVR 数学推导
+│   ├── 02-frameworks/        # 分布式架构 + TRL / verl / OpenRLHF / slime 源码笔记
+│   ├── 03-reward-and-sandbox/# 信用分配、PBRS、安全沙盒与 20 条避坑手册
+│   ├── 04-eval-and-curriculum/# 无偏 pass@k、配对统计检验与自演化课程
+│   ├── 05-papers/            # 论文总账本 + cards/ 独立精读卡片
+│   └── 06-field-notes/       # 结合 3D/CAD 与 PPTD 场景的实战手记
+├── lab/                      # 纯 PyTorch 与标准库可复现小实验
+├── tests/                    # 对应代码靶场的 16 项单元测试
+└── templates/                # 论文卡 / 源码笔记 / 实验记录轻量模板
+```
+
+### 当前边界说明
+- **已完成并本地验证**：上述 7 个文档模块、9 篇论文精读卡片、20 条跨论文避坑清单、16 项离线单元测试，以及合成自回归环境下的 GRPO/Dr.GRPO/DAPO 对照实测。
+- **排在 `BACKLOG.md` 待回填的实机项**：`8×H100` 上 `verl` FSDP→vLLM 权重同步火焰图、CadQuery 短程多轮 RLVR 曲线、`ppt-agent-harness` 真实渲染对抗集实跑，以及留出代码修复 `pass@1/8/32` 曲线——跑完一项回填一项，不提前预支未验证结果。
 
 ## License
 

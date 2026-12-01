@@ -1,6 +1,6 @@
 # 04 · 长程评测统计严谨性与合成课程自演化（无偏 `pass@k` · Paired Bootstrap · SPICE 自博弈）
 
-> 本文推导代码与 Agent 评测的统计严谨性底座——无偏 `pass@k` 估计量及其揭示的 RLVR“锐化 vs 探索”权衡、成对分层 Bootstrap 置信区间与 Holm-Bonferroni 多重比较校正，剖析 **SPICE** 文档锚定自博弈与失败轨迹聚类自适应课程，并给出可直接落地的统计工具库（[`lab/eval_stats.py`](../lab/eval_stats.py)）与留出仓库修复 `pass@1 / pass@8 / pass@32` 评测协议。
+> 本文推导代码与 Agent 评测的统计严谨性底座——无偏 `pass@k` 估计量及其揭示的 RLVR“锐化 vs 探索”权衡、成对分层 Bootstrap 置信区间与 Holm-Bonferroni 多重比较校正，剖析 **SPICE** 文档锚定自博弈与失败轨迹聚类自适应课程，并给出可直接落地的统计工具库（[`lab/eval_stats.py`](../../lab/eval_stats.py)）与留出仓库修复 `pass@1 / pass@8 / pass@32` 评测协议。
 
 ---
 
@@ -23,7 +23,7 @@ $$\widehat{\mathrm{pass@}k}(n, c) = 1 - \frac{\binom{n-c}{k}}{\binom{n}{k}} = 1 
 
 $$\mathbb{E}\!\left[\widehat{\mathrm{pass@}k}(n, C)\right] = \mathbb{E}\!\left[\mathbb{E}[I \mid C]\right] = \mathbb{E}[I] = \mathrm{pass@}k$$
 
-**数值稳定实现要点**：绝不要直接算阶乘 $\binom{n}{k}$（$n > 170$ 即触发 float64 溢出），而是直接计算乘积 $\prod_{i=n-c+1}^{n} \left(1 - \frac{k}{i}\right)$（见 [`lab/eval_stats.py`](../lab/eval_stats.py) 中的 `pass_at_k_unbiased`）。
+**数值稳定实现要点**：绝不要直接算阶乘 $\binom{n}{k}$（$n > 170$ 即触发 float64 溢出），而是直接计算乘积 $\prod_{i=n-c+1}^{n} \left(1 - \frac{k}{i}\right)$（见 [`lab/eval_stats.py`](../../lab/eval_stats.py) 中的 `pass_at_k_unbiased`）。
 
 ---
 
@@ -60,7 +60,7 @@ $$\tilde{p}_{(i)} = \min\!\left(1,\; \max_{1 \le j \le i} (m - j + 1)\,p_{(j)}\r
 
 比经典 Bonferroni 检验力更高，同时严格保证家族错误率 $\mathrm{FWER} \le \alpha$。
 
-> 以上全部统计检验（无偏 `pass@k`、聚类成对 Bootstrap CI、精确/蒙特卡洛成对符号翻转检验、Holm-Bonferroni 校正）均已封装在 [`lab/eval_stats.py`](../lab/eval_stats.py) 并通过单元测试。
+> 以上全部统计检验（无偏 `pass@k`、聚类成对 Bootstrap CI、精确/蒙特卡洛成对符号翻转检验、Holm-Bonferroni 校正）均已封装在 [`lab/eval_stats.py`](../../lab/eval_stats.py) 并通过单元测试。
 
 ---
 
@@ -88,7 +88,7 @@ $$\tilde{p}_{(i)} = \min\!\left(1,\; \max_{1 \le j \le i} (m - j + 1)\,p_{(j)}\r
 ### 增补 `pass@1 / pass@8 / pass@32` 多样性子实验协议
 在主评测预算之外（或从留出集按仓库家族分层预留的 `32` 题子集上，固定不泄露测试集），为 **Base / SFT / Online-RL** 三组检查点执行：
 1. **统一采样设置**：每题采样 $n = 32$ 条独立轨迹（`temperature = 0.8`, `top_p = 0.95`，同 token/tool 预算上限 `8,192 tok / 8 tool calls`）；
-2. **三类同屏定量指标**（全部直接由 [`lab/eval_stats.py`](../lab/eval_stats.py) 计算输出）：
+2. **三类同屏定量指标**（全部直接由 [`lab/eval_stats.py`](../../lab/eval_stats.py) 计算输出）：
    - **无偏通过率曲线**：`pass@1`、`pass@4`、`pass@8`、`pass@16`、`pass@32` 及其按仓库家族聚类的 **95% 成对 Bootstrap CI**；
    - **探索收窄系数（Narrowing Ratio）**：计算 $\Delta_{\text{narrow}} = (\mathrm{pass@}32_{\mathrm{RL}} - \mathrm{pass@}32_{\mathrm{SFT}}) - (\mathrm{pass@}1_{\mathrm{RL}} - \mathrm{pass@}1_{\mathrm{SFT}})$，以及 `RL-only solved` vs `SFT-only solved` 题目集合的韦恩分解（诊断 RL 是“把原本能偶发解出的题稳固化”，还是“攻克了 SFT 32 次都解不出的新题”）；
    - **解空间多样性与策略熵**：平均逐 token 采样熵 $H(\pi_\theta)$、通过补丁的归一化 AST/Unified-Diff 唯一解占比。

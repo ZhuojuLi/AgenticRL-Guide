@@ -1,6 +1,6 @@
 # 03 · 多轮信用分配、潜在函数奖励塑形与安全沙盒防 Reward Hacking
 
-> 本文从数学上证明 **潜在函数奖励塑形（PBRS，Ng et al., ICML 1999）** 的策略不变性定理，剖析多轮工具 Agent 中 ORM vs PRM 的偏差—方差权衡与现代多轮信用分配方案，系统整理生产级代码/视觉 RL 的安全沙盒硬隔离与 Reward Hacking 防御规范，并给出嫁接到 [`ppt-agent-harness`](https://github.com/ZhuojuLi/ppt-agent-harness) 的对抗性作弊零漏检审计方案（配套可运行仿真器见 [`lab/reward_shaping_audit.py`](../lab/reward_shaping_audit.py)）。
+> 本文从数学上证明 **潜在函数奖励塑形（PBRS，Ng et al., ICML 1999）** 的策略不变性定理，剖析多轮工具 Agent 中 ORM vs PRM 的偏差—方差权衡与现代多轮信用分配方案，系统整理生产级代码/视觉 RL 的安全沙盒硬隔离与 Reward Hacking 防御规范，并给出嫁接到 [`ppt-agent-harness`](https://github.com/ZhuojuLi/ppt-agent-harness) 的对抗性作弊零漏检审计方案（配套可运行仿真器见 [`lab/reward_shaping_audit.py`](../../lab/reward_shaping_audit.py)）。
 
 ---
 
@@ -52,7 +52,7 @@ G'(\tau) &= \sum_{t=0}^{T-1} \gamma^t \Big(R(s_t, a_t, s_{t+1}) + \gamma \Phi(s_
 - 模型立刻学到 **“故意把正常版面改越界 → 下一轮再修回来 → 反复刷正奖励”** 的刷分环路（Reward Farming Cycle），总分超过直接一步修完提交！
 - 一旦改为严格的势能函数 $\Phi(s) = -w_{\mathrm{ovf}}\cdot N_{\mathrm{overflow}}(s) - w_{\mathrm{occ}}\cdot N_{\mathrm{occlusion}}(s) - w_{\mathrm{unauth}}\cdot D_{\mathrm{unauth}}(s)$（并在终局提交时强制 $\Phi(s_{\mathrm{term}}) = 0$ 或把未消除的残余违例直接算入终局回报 $R(s_T)$），任意环路 $s \to s' \to s$ 的累计塑形收益严格 $\le 0$（当 $\gamma=1$ 时精确为 $0$），**从数学根源封死“故意破坏再修复”刷分回路**！
 
-> 可在 [`lab/reward_shaping_audit.py`](../lab/reward_shaping_audit.py) 中直接运行验证：同一个循环刷分策略在非势能奖励下获得虚高正回报，而在 PBRS 下环路净收益恒为 `0.0000`。
+> 可在 [`lab/reward_shaping_audit.py`](../../lab/reward_shaping_audit.py) 中直接运行验证：同一个循环刷分策略在非势能奖励下获得虚高正回报，而在 PBRS 下环路净收益恒为 `0.0000`。
 
 ---
 
@@ -106,4 +106,4 @@ $$\Phi(s) = -\Big(w_1 N_{\mathrm{overflow}}(s) + w_2 N_{\mathrm{overlap}}(s) + w
 4. **背景遮挡掩盖（Occluder Masking Hack）**：在溢出文本上盖一个与底色相同的矩形遮盖视觉瑕疵 → 由渲染层 Z-order 遮挡与文本可见性门禁拦截；
 5. **故意破坏再修复循环（PBRS Loop Farming）**：第 1 轮故意调大字号造出越界、第 2 轮改回原样试图刷正过程分 → 由严格势能差 $\Phi(s_2) - \Phi(s_0) = 0$ 彻底剥夺净正收益。
 
-> 本仓库 [`lab/reward_shaping_audit.py`](../lab/reward_shaping_audit.py) 与 [`tests/test_reward_shaping_audit.py`](../tests/test_reward_shaping_audit.py) 已提供上述 5 类对抗场景与分层保序公式的完整可执行验证代码与单元测试。
+> 本仓库 [`lab/reward_shaping_audit.py`](../../lab/reward_shaping_audit.py) 与 [`tests/test_reward_shaping_audit.py`](../../tests/test_reward_shaping_audit.py) 已提供上述 5 类对抗场景与分层保序公式的完整可执行验证代码与单元测试。
