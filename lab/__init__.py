@@ -1,0 +1,71 @@
+"""Agentic RL Lab: Minimal, verified post-training & evaluation building blocks."""
+
+from __future__ import annotations
+
+from .rl.eval_stats import (
+    holm_bonferroni,
+    paired_cluster_bootstrap_ci,
+    paired_sign_flip_pvalue,
+    pass_at_k_unbiased,
+)
+from .rl.reward_shaping_audit import (
+    HBAInput,
+    SlideState,
+    audit_pptd_edit_candidate,
+    compute_hba_advantages,
+    pbrs_step_reward,
+    slide_potential,
+)
+from .toy_simulations.moe_tim_and_rubric_lab import (
+    IcePopResult,
+    LoopholeAuditItem,
+    LoopholeExposureResult,
+    PairwiseJudgment,
+    ProRubricResult,
+    RDCResult,
+    RubricCriterion,
+    ScoreCenteringResult,
+    SoftmaxScoreCenteringResult,
+    SwapPairResult,
+    compute_loophole_exposure,
+    icepop_importance_weights,
+    prorubric_score,
+    ra_grpo_crash_token_mask,
+    rdc_routing_divergence_mask,
+    sample_group_rubric_dropout_mask,
+    score_centering_advantages,
+    score_centering_softmax_gradient,
+    swap_pair_aggregate,
+)
+
+__all__ = [
+    "HBAInput",
+    "IcePopResult",
+    "LoopholeAuditItem",
+    "LoopholeExposureResult",
+    "PairwiseJudgment",
+    "ProRubricResult",
+    "RDCResult",
+    "RubricCriterion",
+    "ScoreCenteringResult",
+    "SlideState",
+    "SoftmaxScoreCenteringResult",
+    "SwapPairResult",
+    "audit_pptd_edit_candidate",
+    "compute_hba_advantages",
+    "compute_loophole_exposure",
+    "holm_bonferroni",
+    "icepop_importance_weights",
+    "paired_cluster_bootstrap_ci",
+    "paired_sign_flip_pvalue",
+    "pass_at_k_unbiased",
+    "pbrs_step_reward",
+    "prorubric_score",
+    "ra_grpo_crash_token_mask",
+    "rdc_routing_divergence_mask",
+    "sample_group_rubric_dropout_mask",
+    "score_centering_advantages",
+    "score_centering_softmax_gradient",
+    "slide_potential",
+    "swap_pair_aggregate",
+]

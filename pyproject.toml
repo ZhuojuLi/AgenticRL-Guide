@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentic-rl-guide"
+version = "0.2.0"
+description = "Code-first minimal reproducible lab for LLM post-training: RLVR/GRPO losses, weighted SFT & atomic windowing toys, evaluation statistics, and reward-hacking audits."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Zhuoju Li", email = "zhuojuli@users.noreply.github.com" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+torch = [
+    "torch>=2.1",
+]
+dev = [
+    "pytest>=7.4",
+    "ruff>=0.6",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lab*"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 108
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
